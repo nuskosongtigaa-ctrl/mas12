@@ -1,0 +1,1104 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <!-- Mencegah zoom dan copy text di mobile -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>MAS MU-12</title>
+    <!-- Memuat Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Memuat font "Inter" -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            transition: background-color 0.3s ease;
+            /* Mencegah copy text */
+            -webkit-user-select: none;
+            -ms-user-select: none;
+            user-select: none;
+        }
+        .glass-card {
+            background-color: rgba(255, 255, 255, 0.75);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+        .custom-select {
+            appearance: none;
+            -webkit-appearance: none;
+            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="%236b7280" class="w-6 h-6"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 15L12 18.75 15.75 15m-7.5-6L12 5.25 15.75 9" /></svg>');
+            background-repeat: no-repeat;
+            background-position: right 1rem center;
+            background-size: 1.25em;
+        }
+        /* Transisi "morph" (max-height) */
+        .section-hidden {
+            opacity: 0;
+            max-height: 0;
+        }
+        .section-visible {
+            opacity: 1;
+            max-height: 1000px; /* Nilai besar untuk menampung konten */
+        }
+        
+        /* Style untuk input teks agar seragam */
+        .custom-input {
+            width: 100%;
+            padding: 0.75rem 1rem; /* 12px 16px */
+            background-color: #ffffff; /* (DIUBAH) Solid white */
+            border: 1px solid #D1D5DB; /* (DIUBAH) border-gray-300 solid */
+            border-radius: 0.75rem; /* rounded-xl */
+            color: #0D6E54;
+            transition: all 0.2s;
+            box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05); /* (DITAMBAH) shadow-sm */
+        }
+        .custom-input:focus {
+            outline: 2px solid transparent;
+            outline-offset: 2px;
+            border-color: #3B82F6; /* focus:ring-blue-500 */
+            box-shadow: 0 0 0 2px #3B82F6;
+        }
+        
+        /* (BARU) Style untuk Textarea */
+        .custom-textarea {
+            width: 100%;
+            min-height: 80px;
+            padding: 0.75rem 1rem;
+            background-color: #ffffff; /* (DIUBAH) Solid white */
+            border: 1px solid #D1D5DB; /* (DIUBAH) border-gray-300 solid */
+            border-radius: 0.75rem;
+            color: #0D6E54;
+            transition: all 0.2s;
+            box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05); /* (DITAMBAH) shadow-sm */
+        }
+        .custom-textarea:focus {
+            outline: 2px solid transparent;
+            outline-offset: 2px;
+            border-color: #3B82F6;
+            box-shadow: 0 0 0 2px #3B82F6;
+        }
+        
+        /* (BARU) Style untuk dropzone yang sudah terisi */
+        .dropzone-filled {
+            background-color: #F0FDF4 !important; /* bg-green-50 */
+            border-color: #16A34A !important; /* border-green-600 */
+        }
+        .dropzone-filled p {
+            color: #15803D !important; /* text-green-700 */
+        }
+    </style>
+</head>
+<body class="bg-gray-100 text-gray-800 relative"> <!-- (DITAMBAH) 'relative' untuk memperbaiki bug background -->
+
+    <!-- SPLASH SCREEN -->
+    <div id="splashScreen" class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-gray-100 transition-opacity duration-300 ease-in-out"> <!-- (DIUBAH) duration-500 -> duration-300 -->
+        <img id="splashLogo" src="https://fyyzfjooysfhasahnddc.supabase.co/storage/v1/object/public/Assets/LOGO%20PPMU%20PNG.png" 
+             alt="Logo PPMU" class="h-24 object-contain transition-all duration-700 ease-in-out"> <!-- (DIUBAH) Logo Baru -->
+        <div class="text-center mt-6">
+            <p id="splashText1" class="text-xl text-gray-700 opacity-0 transform translate-y-3 transition-all duration-700 ease-in-out">Selamat Datang</p> <!-- (DIUBAH) duration-1000 -> duration-700 -->
+            <h1 id="splashText2" class="text-3xl font-bold text-[#0D6E54] opacity-0 transform translate-y-3 transition-all duration-700 ease-in-out">MAS XII - MUBAKID 2025</h1> <!-- (DIUBAH) duration-1000 -> duration-700 -->
+        </div>
+    </div>
+
+
+    <!-- Latar belakang gradien halus -->
+    <!-- (DIUBAH) h-full menjadi min-h-screen agar background tidak terpotong saat scroll -->
+    <div class="absolute inset-0 -z-10 min-h-screen w-full bg-white bg-[linear-gradient(to_right,#f0f0f0_1px,transparent_1px),linear-gradient(to_bottom,#f0f0f0_1px,transparent_1px)] bg-[size:6rem_4rem]">
+        <div class="absolute bottom-0 left-0 right-0 top-0 bg-[radial-gradient(circle_800px_at_100%_200px,#99C7BB,transparent)]"></div>
+    </div>
+
+    <!-- Kontainer Utama Aplikasi -->
+    <div id="mainApp" class="flex items-center justify-center min-h-screen p-4 opacity-0 transition-opacity duration-700 ease-in-out"> <!-- (DIUBAH) duration-1000 -> duration-700 -->
+        
+        <div class="w-full max-w-md space-y-4">
+            
+            <!-- Header Aplikasi -->
+            <header class="text-center mb-6"> <!-- (DIUBAH) mb-8 menjadi mb-6 -->
+                <img src="https://fyyzfjooysfhasahnddc.supabase.co/storage/v1/object/public/Assets/LOGO%20PPMU%20PNG.png" 
+                     alt="Logo PPMU" class="mx-auto mb-4 h-20 object-contain"> <!-- (DIUBAH) Logo Baru -->
+                <h1 class="text-2xl font-bold text-[#0D6E54]">MAS XII - MUBAKID</h1>
+                <p class="text-gray-600">Mengukir Prestasi, Merawat Peradaban Islami</p>
+            </header>
+
+            <!-- 
+                =================================
+                (BARU) KARTU FORMULIR TERPADU (STEP 1-7)
+                =================================
+            -->
+            <section id="registration-form" class="glass-card p-6 rounded-2xl shadow-lg section-visible transition-all duration-300 ease-in-out"> <!-- (DIUBAH) duration-500 -> duration-300 -->
+                <div class="space-y-5">
+                    
+                    <!-- LANGKAH 1: PILIH CABANG LOMBA -->
+                    <div id="step1-lomba">
+                        <label for="lombaSelect" class="block text-sm font-medium text-gray-700 mb-2">Cabang Lomba</label>
+                        <div class="relative">
+                            <select id="lombaSelect" class="custom-select w-full px-4 py-3 bg-white border border-gray-300 rounded-xl text-[#0D6E54] focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all duration-200 shadow-sm">
+                                <option value="" disabled selected>Pilih Cabang Lomba...</option>
+                                <!-- Opsi dimuat oleh JavaScript dari data statis -->
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- LANGKAH 2: PILIH TINGKAT -->
+                    <div id="step2-tingkat">
+                        <label for="tingkatSelect" class="block text-sm font-medium text-gray-700 mb-2">Tingkat</label>
+                        <div class="relative">
+                            <select id="tingkatSelect" class="custom-select w-full px-4 py-3 bg-white border border-gray-300 rounded-xl text-[#0D6E54] focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all duration-200 shadow-sm">
+                                <option value="" disabled selected>Pilih Tingkat...</option>
+                                <!-- Opsi dimuat oleh JavaScript -->
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- LANGKAH 3: INPUT NAMA LENGKAP -->
+                    <div id="step3-name">
+                        <label for="nameInput" class="block text-sm font-medium text-gray-700 mb-2">Nama Lengkap Peserta</label>
+                        <input type="text" id="nameInput" class="custom-input" placeholder="Ketik nama lengkap...">
+                    </div>
+
+                    <!-- LANGKAH 4: INPUT ASRAMA (ASR) -->
+                    <div id="step4-asrama">
+                        <label for="asramaInput" class="block text-sm font-medium text-gray-700 mb-2">Asrama</label> <!-- (DIUBAH) Teks label -->
+                        <input type="text" id="asramaInput" class="custom-input" placeholder="Ketik kode asrama (cth: A01)">
+                    </div>
+                    
+                    <!-- LANGKAH 5: INPUT TEMPAT, TANGGAL LAHIR -->
+                    <div id="step5-ttl">
+                        <label for="ttlInput" class="block text-sm font-medium text-gray-700 mb-2">Tempat, Tanggal Lahir</label>
+                        <input type="text" id="ttlInput" class="custom-input" placeholder="Contoh: Jember, 01 Januari 2005">
+                    </div>
+                    
+                    <!-- LANGKAH 6: INPUT NAMA AYAH -->
+                    <div id="step6-ayah">
+                        <label for="ayahInput" class="block text-sm font-medium text-gray-700 mb-2">Nama Ayah</label>
+                        <input type="text" id="ayahInput" class="custom-input" placeholder="Ketik nama ayah...">
+                    </div>
+                    
+                    <!-- LANGKAH 7: INPUT ALAMAT -->
+                    <div id="step7-alamat">
+                        <label for="alamatInput" class="block text-sm font-medium text-gray-700 mb-2">Alamat</label>
+                        <textarea id="alamatInput" class="custom-textarea" placeholder="Ketik alamat lengkap..."></textarea>
+                    </div>
+
+                    <!-- (BARU) TOMBOL DAFTAR -->
+                    <div id="step-register-button" class="pt-2">
+                        <button id="registerButton" class="w-full bg-green-600 text-white font-medium py-3 px-4 rounded-xl shadow-md hover:bg-green-700 active:scale-95 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed" disabled>
+                            Daftar
+                        </button>
+                    </div>
+
+                </div>
+            </section>
+            
+            <!-- (DIHAPUS) Section duplikat untuk step 5, 6, 7 telah dihapus -->
+
+            <!-- 
+                =================================
+                (DIUBAH) LANGKAH 8: KARTU UNGGAH FILE
+                =================================
+            -->
+            <section id="step8-upload" class="section-hidden transition-all duration-300 ease-in-out overflow-hidden"> <!-- (DIUBAH) duration-500 -> duration-300 -->
+                <div class="glass-card p-6 rounded-2xl shadow-lg space-y-6"> <!-- (DIUBAH) Menambahkan space-y-6 -->
+                    
+                    <!-- Judul dinamis -->
+                    <div class="text-center">
+                        <p class="text-sm text-gray-600">Unggah File untuk:</p>
+                        <h2 id="uploadTitle" class="text-lg font-semibold text-[#0D6E54]"></h2>
+                    </div>
+
+                    <!-- (BARU) Area Unggah Naskah (Kondisional) -->
+                    <div id="naskahUploadContainer" class="section-hidden" style="display: none;">
+                        <label class="block text-sm font-medium text-gray-700 mb-2">1. Unggah Naskah (Wajib untuk lomba ini)</label>
+                        <div id="dropZoneNaskah" class="relative block w-full bg-white/50 rounded-xl p-8 text-center cursor-pointer hover:bg-white/90 transition-all duration-200 border border-gray-300/50">
+                            <div class="flex justify-center mb-3">
+                                <!-- Ikon Dokumen -->
+                                <svg class="w-8 h-8 text-gray-500" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                                  <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z" />
+                                </svg>
+                            </div>
+                            <p class="text-sm font-medium text-gray-700">
+                                Seret file .DOCX ke sini atau 
+                                <label for="fileInputNaskah" class="text-blue-600 hover:text-blue-700 cursor-pointer">pilih file</label>
+                            </p>
+                            <p class="text-xs text-gray-500 mt-1">Hanya .DOCX (Word Document)</p>
+                            <input type="file" id="fileInputNaskah" class="hidden" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document">
+                        </div>
+                    </div>
+                    
+                    <!-- Area Unggah Foto (Wajib) -->
+                    <div>
+                        <label id="fotoUploadLabel" class="block text-sm font-medium text-gray-700 mb-2">Unggah Foto (Wajib)</label>
+                        <div id="dropZone" class="relative block w-full bg-white/50 rounded-xl p-8 text-center cursor-pointer hover:bg-white/90 transition-all duration-200 border border-gray-300/50">
+                            <div class="flex justify-center mb-3">
+                                <svg class="w-8 h-8 text-gray-500" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" />
+                                </svg>
+                            </div>
+                            <p class="text-sm font-medium text-gray-700">
+                                Seret file foto ke sini atau 
+                                <label for="fileInput" class="text-blue-600 hover:text-blue-700 cursor-pointer">pilih file</label>
+                            </p>
+                            <p class="text-xs text-gray-500 mt-1">Hanya JPG, PNG, WEBP</p>
+                            <input type="file" id="fileInput" class="hidden" accept="image/jpeg, image/png, image/webp">
+                        </div>
+                    </div>
+
+                    <!-- (BARU) Tombol Kirim Final -->
+                    <div id="finalSubmitContainer">
+                        <button id="finalSubmitButton" class="w-full bg-green-600 text-white font-medium py-3 px-4 rounded-xl shadow-md hover:bg-green-700 active:scale-95 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed" disabled>
+                            Unggah & Selesaikan
+                        </button>
+                    </div>
+
+                    <!-- Loading State (Indikator Proses) -->
+                    <div id="loadingState" class="hidden text-center p-8">
+                        <svg class="animate-spin h-8 w-8 text-blue-600 mx-auto mb-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                        </svg>
+                        <p class="text-sm font-medium text-gray-700">Mengunggah & Mencatat Data...</p>
+                        <p class="text-xs text-gray-500">Mohon tunggu sebentar.</p>
+                    </div>
+
+                    <!-- Success State (Pesan Berhasil) -->
+                    <div id="successState" class="hidden text-center p-8">
+                        <div class="flex justify-center mb-4">
+                            <svg class="w-12 h-12 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        </div>
+                        <h3 class="text-lg font-semibold text-[#0D6E54]">Unggah Berhasil!</h3>
+                        <p class="text-sm text-gray-600 mt-2">File disimpan sebagai:</p>
+                        <code id="successPath" class="block text-sm bg-gray-100 text-green-700 px-3 py-2 rounded-md mt-2 break-all"></code>
+                        
+                        <div class="mt-6 w-full space-y-3 sm:space-y-0 sm:flex sm:flex-row-reverse sm:space-x-3 sm:space-x-reverse">
+                            <button id="resetButton" class="w-full bg-green-600 text-white font-medium py-3 px-4 rounded-xl shadow-md hover:bg-green-700 active:scale-95 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2">
+                                Daftarkan Peserta Lain
+                            </button>
+                            <button id="reviewButton" class="w-full bg-white text-[#0D6E54] border border-[#0D6E54] font-medium py-3 px-4 rounded-xl shadow-sm hover:bg-gray-50 active:scale-95 transition-all duration-200">
+                                Lihat Peserta
+                            </button>
+                        </div>
+                    </div>
+
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <!-- (BARU) Tombol Bantuan WhatsApp -->
+    <a href="https://wa.link/l8mxy9" target="_blank" rel="noopener noreferrer" class="fixed bottom-6 right-6 z-40 bg-green-500 text-white p-4 rounded-full shadow-lg hover:bg-green-600 transition-all duration-300 ease-in-out active:scale-90">
+        <!-- Ikon WhatsApp SVG -->
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="currentColor" viewBox="0 0 16 16">
+            <path d="M13.601 2.326A7.854 7.854 0 0 0 7.994 0C3.627 0 .068 3.558.064 7.926c0 1.399.366 2.76 1.057 3.965L0 16l4.204-1.102a7.933 7.933 0 0 0 3.79.965h.004c4.368 0 7.926-3.558 7.93-7.93A7.898 7.898 0 0 0 13.6 2.326zM7.994 14.521a6.573 6.573 0 0 1-3.356-.92l-.24-.144-2.504.659.67-2.433-.16-.252a6.56 6.56 0 0 1-1.007-3.505c0-3.626 2.957-6.584 6.591-6.584a6.56 6.56 0 0 1 4.66 1.931 6.557 6.557 0 0 1 1.928 4.66c-.004 3.626-2.957 6.584-6.591 6.584zm3.615-4.934c-.197-.099-1.17-.578-1.353-.646-.182-.068-.315-.099-.445.099-.133.197-.513.646-.627.775-.114.133-.232.148-.43.05-.197-.1-.836-.308-1.592-.985-.59-.525-.985-1.175-1.103-1.372-.114-.198-.011-.304.088-.403.087-.088.197-.232.296-.346.1-.114.133-.198.198-.33.065-.134.034-.248-.015-.347-.05-.099-.445-1.076-.612-1.47-.16-.389-.323-.335-.445-.34-.114-.007-.247-.007-.38-.007a.729.729 0 0 0-.529.247c-.182.198-.691.677-.691 1.654 0 .977.71 1.916.81 2.049.098.133 1.394 2.132 3.383 2.992.47.205.84.326 1.129.418.475.152.904.129 1.246.08.38-.058 1.171-.48 1.338-.943.164-.464.164-.86.114-.943-.049-.084-.182-.133-.38-.232z"/>
+        </svg>
+    </a>
+
+    <!-- MODAL PRATINJAU FOTO -->
+    <div id="reviewModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm hidden transition-opacity duration-300">
+        <div class="bg-white rounded-2xl shadow-xl max-w-lg w-full p-4 sm:p-6 relative transition-transform duration-300 scale-95 opacity-0" id="modalContent">
+            <button id="closeModalButton" class="absolute -top-3 -right-3 bg-white rounded-full p-1.5 shadow-lg text-gray-600 hover:text-gray-900 transition-all active:scale-90 z-10">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                </svg>
+            </button>
+            <h3 class="text-lg font-semibold text-[#0D6E54] mb-4">Pratinjau Foto</h3>
+            <div class="w-full aspect-square bg-gray-100 rounded-lg overflow-hidden border border-gray-200">
+                <img id="reviewImage" src="" alt="Pratinjau Foto yang Diunggah" class="w-full h-full object-contain">
+            </div>
+            <p id="reviewImageName" class="text-center text-base font-medium text-gray-700 mt-3"></p>
+            <div class="mt-6 w-full space-y-3 sm:space-y-0 sm:flex sm:flex-row-reverse sm:space-x-3 sm:space-x-reverse">
+                <button id="modalTutupButton" class="w-full bg-green-600 text-white font-medium py-3 px-4 rounded-xl shadow-md hover:bg-green-700 active:scale-95 transition-all duration-200">
+                    Tutup
+                </button>
+                <button id="modalGantiButton" class="w-full bg-white text-gray-700 border border-gray-300 font-medium py-3 px-4 rounded-xl shadow-sm hover:bg-gray-50 active:scale-95 transition-all duration-200">
+                    Ganti Foto
+                </button>
+            </div>
+        </div>
+    </div>
+
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+
+            // === KONFIGURASI GOOGLE DRIVE UPLOAD ===
+            const googleWebAppUrl = 'https://script.google.com/macros/s/AKfycbxXVOJMfesh0WIyQoyLnqXX3hujlf16MrensjVjQ4bMwp_hGSEmXmA1ksTfwTFu6HBneQ/exec';
+
+            // === (DIREVISI) DATA LOMBA STATIS ===
+            // Data ini diperbarui berdasarkan file MASXII - Sheet1.csv Anda
+            const lombaData = {
+                "Tartil Al Qur'an": ["Anak-anak", "Dewasa"],
+                "Tilawah Al Qur'an": ["Anak-anak", "Dewasa"],
+                "Tahfidz Al-Quran 7 Juz": ["Umum"],
+                "Tahfidz Wadduha": ["MID"],
+                "MQK Tafsir Jalalain": ["MTsD"],
+                "MQK Fathul Muin": ["MTsD"],
+                "MQK Fathul Qarib": ["MID", "MTsD"],
+                "MQK Mukhtashor Jiddan": ["MID"],
+                "Khutbah & Bilal": ["Khotib", "Bilal"],
+                "Cerdas Cermat": ["Junior", "MID"],
+                "Pildacil": ["Usia 12"],
+                "Pidato Bahasa Arab": ["Umum"],
+                "Pidato Bahasa Inggris": ["Umum"],
+                "Pidato Bahasa Indonesia Syarhil Quran (MSQ)": ["Umum"],
+                "Adzan & Iqomah": ["Dewasa", "Anak-anak"],
+                "MKQ Dekorasi": ["Umum"],
+                "MKQ Naskah": ["Umum"],
+                "MKQ Mushaf": ["Umum"],
+                "Al-Banjari": ["Vokal", "Musisi"],
+                "Falaqiyah": ["MTSD"]
+            };
+            
+            // (BARU) Daftar lomba yang butuh naskah
+            const naskahBranches = [
+                "Pildacil", 
+                "Pidato Bahasa Arab", 
+                "Pidato Bahasa Inggris", 
+                "Pidato Bahasa Indonesia Syarhil Quran (MSQ)"
+                // "BBM (Berita Bahasa Madura)" dan "Muhadzoroh NU" tidak ada di lombaData di atas
+            ];
+
+
+            // === 0. LOGIKA SPLASH SCREEN ===
+            const splashScreen = document.getElementById('splashScreen');
+            const splashLogo = document.getElementById('splashLogo');
+            const splashText1 = document.getElementById('splashText1');
+            const splashText2 = document.getElementById('splashText2');
+            const mainApp = document.getElementById('mainApp');
+
+            // ... (Logika Splash Screen tetap sama) ...
+            setTimeout(() => {
+                splashText1.classList.remove('opacity-0', 'translate-y-3');
+            }, 200); // (DIUBAH) 500 -> 200
+            setTimeout(() => {
+                splashText1.classList.add('opacity-0', 'translate-y-3');
+                splashText2.classList.remove('opacity-0', 'translate-y-3');
+            }, 1000); // (DIUBAH) 1700 -> 1000
+            setTimeout(() => {
+                splashLogo.classList.add('opacity-0');
+                splashText2.classList.add('opacity-0', 'translate-y-3');
+            }, 2000); // (DIUBAH) 3200 -> 2000
+            setTimeout(() => {
+                splashScreen.classList.add('opacity-0');
+            }, 2500); // (DIUBAH) 3700 -> 2500
+            setTimeout(() => {
+                splashScreen.style.display = 'none';
+                mainApp.classList.remove('opacity-0');
+                
+                // --- Inisialisasi Baru ---
+                initDragAndDrop();
+                initNaskahDragAndDrop(); // (BARU)
+                populateLomba(); // Mengisi dropdown lomba
+                
+                // (PERUBAHAN) 
+                // Bagian form (step 1-7) sudah visible by default di HTML.
+                // Kita hanya perlu memastikan section 8 (upload) tersembunyi.
+                step8Section.style.display = 'none';
+                step8Section.classList.add('section-hidden');
+                step8Section.classList.remove('section-visible');
+                // --- Akhir Inisialisasi ---
+            }, 2800); // (DIUBAH) 4200 -> 2800
+            // === AKHIR LOGIKA SPLASH SCREEN ===
+
+
+            // === 2. SELEKSI ELEMEN DOM (DIPERBARUI) ===
+            const lombaSelect = document.getElementById('lombaSelect');
+            const tingkatSelect = document.getElementById('tingkatSelect');
+            const nameInput = document.getElementById('nameInput');
+            const asramaInput = document.getElementById('asramaInput');
+            // (BARU) Elemen untuk data wajib
+            const ttlInput = document.getElementById('ttlInput');
+            const ayahInput = document.getElementById('ayahInput');
+            const alamatInput = document.getElementById('alamatInput');
+            
+            const uploadCard = document.getElementById('step8-upload');
+            const uploadTitle = document.getElementById('uploadTitle');
+            
+            // (DIUBAH) Elemen Unggah Foto
+            const dropZone = document.getElementById('dropZone');
+            const fileInput = document.getElementById('fileInput');
+            const fotoUploadLabel = document.getElementById('fotoUploadLabel');
+            
+            // (BARU) Elemen Unggah Naskah
+            const naskahUploadContainer = document.getElementById('naskahUploadContainer');
+            const dropZoneNaskah = document.getElementById('dropZoneNaskah');
+            const fileInputNaskah = document.getElementById('fileInputNaskah');
+            
+            // (BARU) Tombol Kirim Final
+            const finalSubmitContainer = document.getElementById('finalSubmitContainer');
+            const finalSubmitButton = document.getElementById('finalSubmitButton');
+
+            const loadingState = document.getElementById('loadingState');
+            const successState = document.getElementById('successState');
+            const successPath = document.getElementById('successPath');
+            const resetButton = document.getElementById('resetButton');
+            // (BARU) Seleksi tombol Daftar
+            const registerButton = document.getElementById('registerButton');
+
+            // Modal
+            const reviewButton = document.getElementById('reviewButton');
+            const reviewModal = document.getElementById('reviewModal');
+            const modalContent = document.getElementById('modalContent');
+            const closeModalButton = document.getElementById('closeModalButton');
+            const reviewImage = document.getElementById('reviewImage');
+            const reviewImageName = document.getElementById('reviewImageName');
+            const modalTutupButton = document.getElementById('modalTutupButton');
+            const modalGantiButton = document.getElementById('modalGantiButton');
+
+            // Bagian (section)
+            // (DIUBAH) Variabel ini sekarang menunjuk ke div di dalam kartu utama
+            const step1Div = document.getElementById('step1-lomba');
+            const step2Div = document.getElementById('step2-tingkat');
+            const step3Div = document.getElementById('step3-name');
+            const step4Div = document.getElementById('step4-asrama');
+            const step5Div = document.getElementById('step5-ttl');
+            const step6Div = document.getElementById('step6-ayah');
+            const step7Div = document.getElementById('step7-alamat');
+            // (DIUBAH) Section 8 tetap menjadi <section>
+            const step8Section = document.getElementById('step8-upload');
+
+
+            // Variabel untuk menyimpan pilihan pengguna
+            let selectedLomba = '';
+            let selectedTingkat = '';
+            let selectedName = '';
+            let selectedAsrama = '';
+            // (BARU) Variabel data wajib
+            let selectedTTL = '';
+            let selectedAyah = '';
+            let selectedAlamat = '';
+            
+            let uploadedFileUrl = null; 
+            let currentFile = null; 
+            let currentNaskahFile = null; // (BARU)
+            let isNaskahRequired = false; // (BARU)
+
+            // === 3. HELPER FUNCTIONS (Fungsi Pembantu) ===
+            
+            function showSection(el) {
+                el.style.display = 'block';
+                el.classList.remove('section-hidden');
+                setTimeout(() => {
+                    el.classList.add('section-visible');
+                }, 10);
+            }
+
+            function hideSection(el) {
+                el.classList.remove('section-visible');
+                el.classList.add('section-hidden');
+                setTimeout(() => {
+                    if (el.classList.contains('section-hidden')) {
+                        el.style.display = 'none';
+                    }
+                }, 300); // (DIUBAH) 500 -> 300
+            }
+
+            function sanitizeFileName(name) {
+                return name
+                    .toLowerCase()
+                    .replace(/\s+/g, '-')
+                    .replace(/[^a-z0-9-]/g, '');
+            }
+
+            function convertFileToBase64(file) {
+                return new Promise((resolve, reject) => {
+                    const reader = new FileReader();
+                    reader.readAsDataURL(file);
+                    reader.onload = () => resolve(reader.result);
+                    reader.onerror = error => reject(error);
+                });
+            }
+
+            // (BARU) Fungsi untuk kompresi gambar
+            function compressImage(file, maxWidth = 1080, maxHeight = 1080, quality = 0.8) {
+                return new Promise((resolve, reject) => {
+                    const img = new Image();
+                    // Buat URL objek sementara untuk gambar
+                    const objectUrl = URL.createObjectURL(file);
+                    img.src = objectUrl;
+                    
+                    img.onload = () => {
+                        let width = img.width;
+                        let height = img.height;
+
+                        // Hitung rasio untuk resize
+                        if (width > height) {
+                            if (width > maxWidth) {
+                                height = height * (maxWidth / width);
+                                width = maxWidth;
+                            }
+                        } else {
+                            if (height > maxHeight) {
+                                width = width * (maxHeight / height);
+                                height = maxHeight;
+                            }
+                        }
+
+                        const canvas = document.createElement('canvas');
+                        canvas.width = width;
+                        canvas.height = height;
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(img, 0, 0, width, height);
+                        
+                        // Bersihkan URL objek setelah dimuat
+                        URL.revokeObjectURL(objectUrl);
+
+                        // Konversi canvas ke Blob (objek mirip File)
+                        canvas.toBlob(
+                            (blob) => {
+                                // Buat File baru dari Blob, paksa ekstensi .jpg
+                                const compressedFile = new File([blob], file.name.replace(/\.[^/.]+$/, ".jpg"), {
+                                    type: 'image/jpeg',
+                                    lastModified: Date.now(),
+                                });
+                                resolve(compressedFile);
+                            },
+                            'image/jpeg',
+                            quality // Kualitas kompresi (0.8 = 80%)
+                        );
+                    };
+                    img.onerror = (error) => {
+                        URL.revokeObjectURL(objectUrl); // Bersihkan jika error
+                        console.error("Image loading error:", error);
+                        reject(error);
+                    };
+                });
+            }
+
+
+            // (BARU) Fungsi untuk memvalidasi seluruh formulir
+            function checkFormValidity() {
+                // Validasi sederhana, bisa disesuaikan nanti
+                const isLombaValid = selectedLomba !== '';
+                const isTingkatValid = selectedTingkat !== '';
+                const isNameValid = selectedName.length > 2;
+                const isAsramaValid = selectedAsrama.length > 0;
+                const isTTLValid = selectedTTL.length > 5;
+                const isAyahValid = selectedAyah.length > 2;
+                const isAlamatValid = selectedAlamat.length > 5;
+                
+                const isValid = isLombaValid && isTingkatValid && isNameValid && isAsramaValid && isTTLValid && isAyahValid && isAlamatValid;
+                
+                // Aktifkan atau nonaktifkan tombol berdasarkan validitas
+                registerButton.disabled = !isValid;
+            }
+            
+            // (BARU) Fungsi untuk memvalidasi file unggahan
+            function checkUploadValidity() {
+                const isImageValid = currentFile != null;
+                const isNaskahValid = !isNaskahRequired || currentNaskahFile != null; // Valid jika naskah tidak wajib ATAU jika wajib & sudah diisi
+                
+                finalSubmitButton.disabled = !(isImageValid && isNaskahValid);
+            }
+
+
+            // === 4. LOGIKA APLIKASI (ALUR BARU 8 LANGKAH) ===
+
+            /**
+             * (Langkah 1) Mengisi dropdown Cabang Lomba
+             */
+            function populateLomba() {
+                const lombas = Object.keys(lombaData).sort(); // Sortir nama lomba
+                lombas.forEach(lomba => {
+                    const option = document.createElement('option');
+                    option.value = lomba;
+                    option.textContent = lomba;
+                    lombaSelect.appendChild(option);
+                });
+            }
+
+            /**
+             * (Langkah 1) Dipanggil saat Cabang Lomba diubah
+             */
+            function handleLombaChange() {
+                selectedLomba = lombaSelect.value;
+                
+                // Cek apakah naskah wajib untuk lomba ini
+                isNaskahRequired = naskahBranches.includes(selectedLomba);
+
+                // Reset Tingkat karena opsinya bergantung pada Lomba
+                tingkatSelect.innerHTML = '<option value="" disabled selected>Pilih Tingkat...</option>';
+                selectedTingkat = ''; // (BARU) Pastikan variabel juga di-reset
+                
+                hideSection(step8Section); // <-- Step 8 tetap di-reset
+                checkFormValidity(); // (BARU) Periksa validitas
+                
+                if (selectedLomba) {
+                    const tingkats = lombaData[selectedLomba];
+                    tingkats.forEach(tingkat => {
+                        const option = document.createElement('option');
+                        option.value = tingkat;
+                        option.textContent = tingkat;
+                        tingkatSelect.appendChild(option);
+                    });
+                }
+            }
+
+            /**
+             * (Langkah 2) Dipanggil saat Tingkat diubah
+             */
+            function handleTingkatChange() {
+                selectedTingkat = tingkatSelect.value;
+                hideSection(step8Section); // <-- Step 8 tetap di-reset
+                checkFormValidity(); // (BARU) Periksa validitas
+            }
+
+            /**
+             * (Langkah 3) Dipanggil saat Nama Peserta diisi
+             */
+            function handleNameInput() {
+                selectedName = nameInput.value.trim();
+                hideSection(step8Section); // <-- Step 8 tetap di-reset
+                checkFormValidity(); // (BARU) Periksa validitas
+            }
+            
+            /**
+             * (Langkah 4) Dipanggil saat Asrama diisi
+             */
+            function handleAsramaInput() {
+                selectedAsrama = asramaInput.value.trim();
+                hideSection(step8Section); // <-- Step 8 tetap di-reset
+                checkFormValidity(); // (BARU) Periksa validitas
+            }
+            
+            /**
+             * (BARU - Langkah 5) Dipanggil saat TTL diisi
+             */
+            function handleTTLInput() {
+                selectedTTL = ttlInput.value.trim();
+                hideSection(step8Section); // <-- Step 8 tetap di-reset
+                checkFormValidity(); // (BARU) Periksa validitas
+            }
+            
+            /**
+             * (BARU - Langkah 6) Dipanggil saat Nama Ayah diisi
+             */
+            function handleAyahInput() {
+                selectedAyah = ayahInput.value.trim();
+                hideSection(step8Section); // <-- Step 8 tetap di-reset
+                checkFormValidity(); // (BARU) Periksa validitas
+            }
+
+            /**
+             * (BARU - Langkah 7) Dipanggil saat Alamat diisi
+             */
+            function handleAlamatInput() {
+                selectedAlamat = alamatInput.value.trim();
+                checkFormValidity();
+                
+                if (selectedAlamat.length < 5) {
+                    hideSection(step8Section);
+                    registerButton.style.display = 'block';
+                    lombaSelect.disabled = false;
+                    tingkatSelect.disabled = false;
+                    nameInput.disabled = false;
+                    asramaInput.disabled = false;
+                    ttlInput.disabled = false;
+                    ayahInput.disabled = false;
+                    alamatInput.disabled = false;
+                }
+            }
+            
+            /**
+             * (BARU) Dipanggil saat tombol "Daftar" diklik
+             */
+            function handleRegisterClick() {
+                checkFormValidity();
+                if (registerButton.disabled) {
+                    return;
+                }
+                
+                // 2. Kunci semua input
+                lombaSelect.disabled = true;
+                tingkatSelect.disabled = true;
+                nameInput.disabled = true;
+                asramaInput.disabled = true;
+                ttlInput.disabled = true;
+                ayahInput.disabled = true;
+                alamatInput.disabled = true;
+                
+                // 3. Sembunyikan tombol daftar
+                registerButton.style.display = 'none';
+                
+                // 4. Siapkan kartu upload
+                uploadTitle.textContent = `${selectedName} (${selectedAsrama}) - ${selectedLomba}`;
+                resetUploadCard(); // Reset Tampilan Kartu Upload
+                
+                // (BARU) Tampilkan/sembunyikan area unggah naskah
+                if (isNaskahRequired) {
+                    showSection(naskahUploadContainer);
+                    fotoUploadLabel.textContent = "2. Unggah Foto (Wajib)"; // Ubah label foto
+                } else {
+                    hideSection(naskahUploadContainer);
+                    fotoUploadLabel.textContent = "Unggah Foto (Wajib)"; // Kembalikan label foto
+                }
+                
+                showSection(step8Section); // Tampilkan seluruh kartu upload
+                checkUploadValidity(); // Periksa validitas tombol kirim
+            }
+
+
+            /**
+             * (DIUBAH - Langkah 8) Dipanggil saat file FOTO dipilih
+             */
+            async function handleFile(file) { // (DIUBAH) Tambahkan 'async'
+                if (!file || !file.type.startsWith('image/')) {
+                    alert('Harap pilih file gambar (JPG, PNG, atau WEBP).');
+                    return;
+                }
+                
+                // (BARU) Tampilkan loading sementara di dropzone
+                dropZone.classList.add('dropzone-filled');
+                dropZone.querySelector('p.text-sm').textContent = `Mengompres foto: ${file.name}...`;
+                finalSubmitButton.disabled = true; // Nonaktifkan tombol selama kompresi
+
+                try {
+                    // (BARU) Kompres gambar sebelum disimpan
+                    // Max 1080px, kualitas 80% (0.8)
+                    const compressedFile = await compressImage(file, 1080, 1080, 0.8);
+
+                    if (uploadedFileUrl) {
+                        URL.revokeObjectURL(uploadedFileUrl);
+                    }
+                    uploadedFileUrl = URL.createObjectURL(compressedFile); // (DIUBAH) Gunakan file terkompresi
+                    currentFile = compressedFile; // (DIUBAH) Simpan file terkompresi
+
+                    // (DIUBAH) Tampilkan status terisi dengan file baru
+                    dropZone.classList.add('dropzone-filled');
+                    dropZone.querySelector('p.text-sm').textContent = `File Foto: ${compressedFile.name}`;
+                    
+                    checkUploadValidity(); // Periksa tombol kirim
+
+                } catch (error) {
+                    console.error("Gagal mengompres gambar:", error);
+                    alert("Terjadi kesalahan saat memproses gambar. Coba file lain.");
+                    // Reset dropzone jika gagal kompres
+                    currentFile = null;
+                    dropZone.classList.remove('dropzone-filled');
+                    dropZone.querySelector('p.text-sm').innerHTML = `Seret file foto ke sini atau <label for="fileInput" class="text-blue-600 hover:text-blue-700 cursor-pointer">pilih file</label>`;
+                    checkUploadValidity();
+                }
+            }
+            
+            /**
+             * (BARU - Langkah 8) Dipanggil saat file NASKAH dipilih
+             */
+            function handleNaskahFile(file) {
+                const fileType = file.type;
+                const extension = file.name.split('.').pop().toLowerCase();
+                
+                if (extension !== 'docx' && fileType !== 'application/vnd.openxmlformats-officedocument.wordprocessingml.document') {
+                    alert('Harap pilih file naskah (.DOCX).');
+                    return;
+                }
+                
+                currentNaskahFile = file;
+                
+                // (BARU) Tampilkan status terisi
+                dropZoneNaskah.classList.add('dropzone-filled');
+                dropZoneNaskah.querySelector('p.text-sm').textContent = `File Naskah: ${file.name}`;
+                
+                checkUploadValidity(); // Periksa tombol kirim
+            }
+
+
+            /**
+             * (DIUBAH) Memulai proses unggah (Dipanggil oleh finalSubmitButton)
+             */
+            async function startUploadProcess() {
+                // Validasi ulang
+                checkUploadValidity();
+                if (finalSubmitButton.disabled) {
+                    alert('Harap lengkapi semua file yang wajib diunggah.');
+                    return;
+                }
+
+                // Tampilkan loading, sembunyikan form unggah
+                dropZone.style.display = 'none';
+                naskahUploadContainer.style.display = 'none'; // Sembunyikan juga naskah
+                finalSubmitContainer.style.display = 'none';
+                loadingState.style.display = 'block';
+                successState.style.display = 'none';
+
+                // (DIUBAH) Logika pembuatan folder baru
+                // Buat nama file FOTO: nama-peserta-asrama.jpg
+                const safeName = sanitizeFileName(`${selectedName}-${selectedAsrama}`);
+                const newFileName = `${safeName}.jpg`;
+                
+                // Ambil karakter pertama asrama untuk nama Daerah (cth: C 09 -> "C")
+                const daerahChar = selectedAsrama.charAt(0).toUpperCase();
+                const folder1 = `Daerah ${daerahChar}`; // Folder level 1 (cth: "Daerah C")
+                const folder2 = selectedLomba;          // Folder level 2 (cth: "Tartil Al Qur'an")
+
+                const newPath = `/${folder1}/${folder2}/${newFileName}`; // Path untuk pesan sukses
+
+                try {
+                    // 1. Konversi FOTO (Wajib)
+                    const fileData = await convertFileToBase64(currentFile);
+
+                    // 2. Konversi NASKAH (Opsional)
+                    let naskahFileDataB64 = null;
+                    let naskahFileName = null;
+                    let naskahMimeType = null;
+                    
+                    if (currentNaskahFile) {
+                        const naskahBase64 = await convertFileToBase64(currentNaskahFile);
+                        naskahFileDataB64 = naskahBase64.split(',')[1]; // Ambil data base64 saja
+                        naskahFileName = currentNaskahFile.name;
+                        naskahMimeType = currentNaskahFile.type;
+                    }
+
+                    // (DIUBAH) Payload sekarang berisi data foto DAN naskah
+                    // (PENTING) Properti 'cabangLomba' dan 'tingkat' diubah untuk mengontrol
+                    // struktur folder di Google Drive.
+                    const payload = {
+                        cabangLomba: folder1, // (DIUBAH) Kirim "Daerah C" sebagai folder 1
+                        tingkat: folder2,     // (DIUBAH) Kirim "Nama Lomba" sebagai folder 2
+                        namaPeserta: selectedName,
+                        asrama: selectedAsrama,
+                        tempatLahir: selectedTTL,
+                        namaAyah: selectedAyah,
+                        alamat: selectedAlamat,
+                        
+                        // (BARU) Tambahkan data asli, siapa tahu server menyimpannya
+                        // ke spreadsheet untuk data yang benar.
+                        originalLomba: selectedLomba,
+                        originalTingkat: selectedTingkat,
+                        
+                        // Data Foto
+                        fileName: newFileName, 
+                        mimeType: "image/jpeg",
+                        fileData: fileData, // (DIUBAH) Kirim seluruh base64 data URL
+                        
+                        // (BARU) Data Naskah
+                        naskahFileName: naskahFileName,
+                        naskahMimeType: naskahMimeType,
+                        naskahFileData: naskahFileDataB64
+                    };
+
+                    const response = await fetch(googleWebAppUrl, {
+                        method: 'POST',
+                        body: JSON.stringify(payload),
+                        headers: {
+                            'Content-Type': 'text/plain;charset=utf-8', 
+                        },
+                    });
+
+                    const result = await response.json();
+
+                    if (result.status === "OK") {
+                        loadingState.style.display = 'none';
+                        successState.style.display = 'block';
+                        successPath.textContent = newPath; 
+                    } else {
+                        throw new Error(result.message || 'Gagal mengunggah file.');
+                    }
+                    
+                } catch (error) {
+                    console.error('Error during upload:', error);
+                    alert('Terjadi kesalahan saat mengunggah file: ' + error.message);
+                    // (DIUBAH) Reset ke tampilan form unggah, bukan ke awal
+                    resetUploadCard(); 
+                }
+            }
+
+
+            /**
+             * (Helper) Logika Drag and Drop FOTO
+             */
+            function initDragAndDrop() {
+                ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+                    dropZone.addEventListener(eventName, preventDefaults, false);
+                    document.body.addEventListener(eventName, preventDefaults, false);
+                });
+                ['dragenter', 'dragover'].forEach(eventName => {
+                    dropZone.addEventListener(eventName, () => dropZone.classList.add('border-blue-500', 'bg-blue-50'), false);
+                });
+                ['dragleave', 'drop'].forEach(eventName => {
+                    dropZone.addEventListener(eventName, () => dropZone.classList.remove('border-blue-500', 'bg-blue-50'), false);
+                });
+                dropZone.addEventListener('drop', e => {
+                    const dt = e.dataTransfer;
+                    const file = dt.files[0];
+                    handleFile(file);
+                }, false);
+            }
+            
+            /**
+             * (BARU) Logika Drag and Drop NASKAH
+             */
+            function initNaskahDragAndDrop() {
+                ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+                    dropZoneNaskah.addEventListener(eventName, preventDefaults, false);
+                });
+                ['dragenter', 'dragover'].forEach(eventName => {
+                    dropZoneNaskah.addEventListener(eventName, () => dropZoneNaskah.classList.add('border-blue-500', 'bg-blue-50'), false);
+                });
+                ['dragleave', 'drop'].forEach(eventName => {
+                    dropZoneNaskah.addEventListener(eventName, () => dropZoneNaskah.classList.remove('border-blue-500', 'bg-blue-50'), false);
+                });
+                dropZoneNaskah.addEventListener('drop', e => {
+                    const dt = e.dataTransfer;
+                    const file = dt.files[0];
+                    handleNaskahFile(file);
+                }, false);
+            }
+
+
+            function preventDefaults(e) {
+                e.preventDefault();
+                e.stopPropagation();
+            }
+
+            /**
+             * (Helper) Reset kartu unggah
+             */
+            function resetUploadCard() {
+                // Reset Tampilan Tombol/Loading
+                loadingState.style.display = 'none';
+                successState.style.display = 'none';
+                finalSubmitContainer.style.display = 'block';
+                finalSubmitButton.disabled = true;
+                
+                // Reset Dropzone Foto
+                fileInput.value = null;
+                dropZone.style.display = 'block';
+                dropZone.classList.remove('dropzone-filled');
+                dropZone.querySelector('p.text-sm').innerHTML = `Seret file foto ke sini atau <label for="fileInput" class="text-blue-600 hover:text-blue-700 cursor-pointer">pilih file</label>`;
+                
+                // Reset Dropzone Naskah
+                fileInputNaskah.value = null;
+                naskahUploadContainer.style.display = 'block'; // (akan di-hide/show oleh handleRegisterClick)
+                dropZoneNaskah.style.display = 'block';
+                dropZoneNaskah.classList.remove('dropzone-filled');
+                dropZoneNaskah.querySelector('p.text-sm').innerHTML = `Seret file .DOCX ke sini atau <label for="fileInputNaskah" class="text-blue-600 hover:text-blue-700 cursor-pointer">pilih file</label>`;
+
+                // Reset Variabel File
+                if (uploadedFileUrl) {
+                    URL.revokeObjectURL(uploadedFileUrl);
+                    uploadedFileUrl = null;
+                }
+                currentFile = null;
+                currentNaskahFile = null;
+            }
+
+            /**
+             * (Event) Reset seluruh alur aplikasi
+             */
+            function resetApp() {
+                // Sembunyikan kartu upload
+                hideSection(step8Section);
+
+                // Reset Nilai Form
+                lombaSelect.value = '';
+                tingkatSelect.innerHTML = '<option value="" disabled selected>Pilih Tingkat...</option>';
+                nameInput.value = '';
+                asramaInput.value = '';
+                ttlInput.value = '';
+                ayahInput.value = '';
+                alamatInput.value = '';
+                
+                // Reset Variabel Form
+                selectedLomba = '';
+                selectedTingkat = '';
+                selectedName = '';
+                selectedAsrama = '';
+                selectedTTL = '';
+                selectedAyah = '';
+                selectedAlamat = '';
+                isNaskahRequired = false;
+                
+                // Buka kunci input
+                lombaSelect.disabled = false;
+                tingkatSelect.disabled = false;
+                nameInput.disabled = false;
+                asramaInput.disabled = false;
+                ttlInput.disabled = false;
+                ayahInput.disabled = false;
+                alamatInput.disabled = false;
+
+                // Tampilkan kembali tombol daftar (dalam keadaan disabled)
+                registerButton.style.display = 'block';
+                registerButton.disabled = true;
+                
+                resetUploadCard(); // Reset kartu upload
+                window.scrollTo(0, 0);
+            }
+
+            // --- Fungsi Modal ---
+
+            function showReviewModal() {
+                if (uploadedFileUrl) {
+                    reviewImageName.textContent = `${selectedName} (${selectedAsrama})`; 
+                    reviewImage.src = uploadedFileUrl;
+                    reviewModal.classList.remove('hidden');
+                    setTimeout(() => {
+                        reviewModal.classList.add('opacity-100');
+                        modalContent.classList.add('scale-100', 'opacity-100');
+                        modalContent.classList.remove('scale-95', 'opacity-0');
+                    }, 10);
+                } else {
+                    alert('Tidak ada file foto untuk ditampilkan.');
+                }
+            }
+
+            function hideReviewModal() {
+                modalContent.classList.remove('scale-100', 'opacity-100');
+                modalContent.classList.add('scale-95', 'opacity-0');
+                reviewModal.classList.remove('opacity-100');
+                setTimeout(() => {
+                    reviewModal.classList.add('hidden');
+                    reviewImage.src = '';
+                }, 300);
+            }
+            // --- Akhir Fungsi Modal ---
+
+
+            // === 5. ATUR EVENT LISTENERS (BARU) ===
+            lombaSelect.addEventListener('change', handleLombaChange);
+            tingkatSelect.addEventListener('change', handleTingkatChange);
+            
+            // Event listener form
+            nameInput.addEventListener('input', handleNameInput); 
+            asramaInput.addEventListener('input', handleAsramaInput);
+            ttlInput.addEventListener('input', handleTTLInput);
+            ayahInput.addEventListener('input', handleAyahInput);
+            alamatInput.addEventListener('input', handleAlamatInput);
+            
+            // Event listener tombol
+            registerButton.addEventListener('click', handleRegisterClick);
+            finalSubmitButton.addEventListener('click', startUploadProcess); // (BARU)
+            resetButton.addEventListener('click', resetApp);
+            
+            // Event listener file
+            fileInput.addEventListener('change', () => handleFile(fileInput.files[0]));
+            fileInputNaskah.addEventListener('change', () => handleNaskahFile(fileInputNaskah.files[0])); // (BARU)
+            
+            // Modal
+            reviewButton.addEventListener('click', showReviewModal);
+            closeModalButton.addEventListener('click', hideReviewModal);
+            modalTutupButton.addEventListener('click', hideReviewModal);
+            modalGantiButton.addEventListener('click', () => {
+                hideReviewModal();
+                // (DIUBAH) Jangan reset semua, hanya dropzone foto
+                fileInput.value = null;
+                currentFile = null;
+                if(uploadedFileUrl) URL.revokeObjectURL(uploadedFileUrl);
+                uploadedFileUrl = null;
+                dropZone.classList.remove('dropzone-filled');
+                dropZone.querySelector('p.text-sm').innerHTML = `Seret file foto ke sini atau <label for="fileInput" class="text-blue-600 hover:text-blue-700 cursor-pointer">pilih file</label>`;
+                checkUploadValidity(); // Validasi ulang tombol kirim
+            });
+            reviewModal.addEventListener('click', (e) => {
+                if (e.target === reviewModal) {
+                    hideReviewModal();
+                }
+            });
+        });
+    </script>
+</body>
+</html>
